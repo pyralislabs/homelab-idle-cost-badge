@@ -7,6 +7,19 @@ on:
     branches: [main]
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@b9e0990d219a03df7633c93f6f005a8fecbcab22 # v4
+      - name: Run gitleaks secret scanner
+        run: |
+          GITLEAKS_VERSION="8.24.3"
+          curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar xz gitleaks
+          ./gitleaks detect --source . --no-git --verbose
+        continue-on-error: true
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
