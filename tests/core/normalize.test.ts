@@ -97,15 +97,15 @@ describe("normalizeBadgeOptions", () => {
   });
 
   it("rejects idleWatts > 100000", () => {
-    expect(() =>
-      normalizeBadgeOptions({ idleWatts: 100001, ratePerKwh: 0.16 }),
-    ).toThrow(InputValidationError);
+    expect(() => normalizeBadgeOptions({ idleWatts: 100001, ratePerKwh: 0.16 })).toThrow(
+      InputValidationError,
+    );
   });
 
   it("rejects idleWatts as non-finite", () => {
-    expect(() =>
-      normalizeBadgeOptions({ idleWatts: NaN, ratePerKwh: 0.16 }),
-    ).toThrow(InputValidationError);
+    expect(() => normalizeBadgeOptions({ idleWatts: NaN, ratePerKwh: 0.16 })).toThrow(
+      InputValidationError,
+    );
   });
 
   it("rejects currency as non-string", () => {

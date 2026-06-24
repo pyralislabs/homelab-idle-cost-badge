@@ -37,7 +37,16 @@ describe("runCli (direct import)", () => {
   });
 
   it("JSON format", async () => {
-    const out = await runCli(["node", "cli", "--watts", "25", "--rate", "0.16", "--format", "json"]);
+    const out = await runCli([
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "json",
+    ]);
     expect(out.exitCode).toBe(0);
     const parsed = JSON.parse(out.stdout);
     expect(parsed.schemaVersion).toBe(1);
@@ -47,10 +56,16 @@ describe("runCli (direct import)", () => {
 
   it("Markdown with default link", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "https://badge.example.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "https://badge.example.com",
     ]);
     expect(out.exitCode).toBe(0);
     expect(out.stdout).toContain("![");
@@ -60,10 +75,16 @@ describe("runCli (direct import)", () => {
 
   it("Markdown with --no-link", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "https://badge.example.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "https://badge.example.com",
       "--no-link",
     ]);
     expect(out.exitCode).toBe(0);
@@ -73,11 +94,18 @@ describe("runCli (direct import)", () => {
 
   it("Markdown with custom --link", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "https://badge.example.com",
-      "--link", "https://mysite.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "https://badge.example.com",
+      "--link",
+      "https://mysite.com",
     ]);
     expect(out.exitCode).toBe(0);
     expect(out.stdout).toContain("mysite.com");
@@ -86,10 +114,16 @@ describe("runCli (direct import)", () => {
 
   it("HTML format with --no-link", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "html",
-      "--endpoint", "https://badge.example.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "html",
+      "--endpoint",
+      "https://badge.example.com",
       "--no-link",
     ]);
     expect(out.exitCode).toBe(0);
@@ -104,10 +138,16 @@ describe("runCli (direct import)", () => {
 
   it("rejects HTTP endpoint", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "http://badge.example.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "http://badge.example.com",
     ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("Error");
@@ -115,10 +155,16 @@ describe("runCli (direct import)", () => {
 
   it("rejects endpoint with userinfo", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "https://user:pass@badge.example.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "https://user:pass@badge.example.com",
     ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("Error");
@@ -126,11 +172,18 @@ describe("runCli (direct import)", () => {
 
   it("rejects --link with userinfo", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "https://badge.example.com",
-      "--link", "https://user:pass@mysite.com",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "https://badge.example.com",
+      "--link",
+      "https://user:pass@mysite.com",
     ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("Error");
@@ -138,11 +191,18 @@ describe("runCli (direct import)", () => {
 
   it("rejects --hours-per-year with markdown", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--format", "markdown",
-      "--endpoint", "https://badge.example.com",
-      "--hours-per-year", "8000",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+      "--endpoint",
+      "https://badge.example.com",
+      "--hours-per-year",
+      "8000",
     ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("hosted endpoint");
@@ -150,9 +210,14 @@ describe("runCli (direct import)", () => {
 
   it("rejects --hours-per-year out of range", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--hours-per-year", "9999",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--hours-per-year",
+      "9999",
     ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("Error");
@@ -171,17 +236,32 @@ describe("runCli (direct import)", () => {
   });
 
   it("handles InputValidationError from normalize", async () => {
-    const out = await runCli(["node", "cli", "--watts", "25", "--rate", "0.16", "--color", "notacolor"]);
+    const out = await runCli([
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--color",
+      "notacolor",
+    ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("Error");
   });
 
   it("custom label and color", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "25", "--rate", "0.16",
-      "--label", "my lab",
-      "--color", "blue",
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--label",
+      "my lab",
+      "--color",
+      "blue",
     ]);
     expect(out.exitCode).toBe(0);
     expect(out.stdout).toContain("my lab");
@@ -189,17 +269,32 @@ describe("runCli (direct import)", () => {
 
   it("custom currency and hours", async () => {
     const out = await runCli([
-      "node", "cli",
-      "--watts", "100", "--rate", "0.10",
-      "--currency", "EUR",
-      "--hours-per-year", "8000",
+      "node",
+      "cli",
+      "--watts",
+      "100",
+      "--rate",
+      "0.10",
+      "--currency",
+      "EUR",
+      "--hours-per-year",
+      "8000",
     ]);
     expect(out.exitCode).toBe(0);
     expect(out.stdout).toContain("EUR");
   });
 
   it("markdown format requires --endpoint", async () => {
-    const out = await runCli(["node", "cli", "--watts", "25", "--rate", "0.16", "--format", "markdown"]);
+    const out = await runCli([
+      "node",
+      "cli",
+      "--watts",
+      "25",
+      "--rate",
+      "0.16",
+      "--format",
+      "markdown",
+    ]);
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain("required");
   });

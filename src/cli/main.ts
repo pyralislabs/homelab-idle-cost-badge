@@ -47,7 +47,7 @@ export function showHelp(): string {
     "",
     "Examples:",
     "  homelab-idle-cost-badge --watts 25 --rate 0.16",
-    '  homelab-idle-cost-badge --watts 25 --rate 0.16 --format json',
+    "  homelab-idle-cost-badge --watts 25 --rate 0.16 --format json",
     "  homelab-idle-cost-badge --watts 25 --rate 0.16 --format markdown --endpoint https://badge.example.com",
     "  homelab-idle-cost-badge --watts 25 --rate 0.16 --output badge.svg",
   ].join("\n");
@@ -148,7 +148,9 @@ export async function runCli(argv: string[]): Promise<CliOutput> {
     }
 
     if ((outputFormat === "markdown" || outputFormat === "html") && args.hoursPerYear) {
-      writeErr("Error: --hours-per-year is not supported in markdown/html (hosted endpoint uses 8760).\n");
+      writeErr(
+        "Error: --hours-per-year is not supported in markdown/html (hosted endpoint uses 8760).\n",
+      );
       return { stdout: stdout.join(""), stderr: stderr.join(""), exitCode: 2 };
     }
 

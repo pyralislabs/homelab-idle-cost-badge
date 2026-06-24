@@ -75,7 +75,10 @@ describe("Worker handler", () => {
   });
 
   it("OPTIONS returns 204 with CORS", async () => {
-    const res = await handle("https://badge.example.com/v1/badge.svg?watts=25&rate=0.16", "OPTIONS");
+    const res = await handle(
+      "https://badge.example.com/v1/badge.svg?watts=25&rate=0.16",
+      "OPTIONS",
+    );
     expect(res.status).toBe(204);
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
   });
@@ -146,7 +149,9 @@ describe("Worker handler", () => {
   });
 
   it("400 for too many query entries", async () => {
-    const res = await handle("https://badge.example.com/v1/badge.svg?watts=25&rate=0.16&a=1&b=2&c=3&d=4");
+    const res = await handle(
+      "https://badge.example.com/v1/badge.svg?watts=25&rate=0.16&a=1&b=2&c=3&d=4",
+    );
     expect(res.status).toBe(400);
   });
 
