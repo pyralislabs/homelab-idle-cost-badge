@@ -54,20 +54,13 @@ export function showHelp(): string {
 }
 
 function resolveOutputPath(filePath: string): string {
-  const resolved = resolve(normalize(filePath));
-  const cwd = process.cwd();
-  // Normalize trailing slash for comparison
-  const normalizedCwd = normalize(cwd);
-  // Block paths that escape the working directory via '..'
-  if (
-    !resolved.startsWith(normalizedCwd.endsWith("/") ? normalizedCwd : normalizedCwd + "/") &&
-    !resolved.startsWith(normalizedCwd)
-  ) {
+  // Block directory traversal via '..' components
+  if (filePath.includes("..")) {
     throw new Error(
-      "Output path resolves outside the current working directory. Use an absolute path within the project or a relative path without '..'.",
+      "Output path must not contain '..'. Use a direct absolute path or a relative path without parent-directory references.",
     );
   }
-  return resolved;
+  return resolve(normalize(filePath));
 }
 
 export async function atomicWrite(
