@@ -1,6 +1,13 @@
 import type { BadgeOptions, IdleCostResult } from "../core/types.js";
 
-const DEFAULT_ENDPOINT = "https://badge.example.com";
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function encodeQuery(params: Record<string, string>): string {
   const usp = new URLSearchParams();
@@ -45,9 +52,12 @@ export function formatHtml(
 ): string {
   const url = makeBadgeUrl(normalized, endpoint);
   const alt = `Estimated homelab idle cost: ${result.message}`;
-  const img = `<img src="${url.replace(/&/g, "&amp;")}" alt="${alt}" />`;
+  const escapedAlt = escapeHtml(alt);
+  const escapedUrl = url.replace(/&/g, "&amp;");
+  const img = `<img src="${escapedUrl}" alt="${escapedAlt}" />`;
   if (link) {
-    return `<a href="${link}">${img}</a>`;
+    const escapedLink = escapeHtml(link);
+    return `<a href="${escapedLink}">${img}</a>`;
   }
   return img;
 }

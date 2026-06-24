@@ -13,15 +13,15 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@b9e0990d219a03df7633c93f6f005a8fecbcab22 # v4
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v4
+      - uses: actions/setup-node@6a61c0375d66246de94630495909f12cf8dac84d # v4
         with:
           node-version: "22"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - name: Create Release Pull Request or Publish
-        uses: changesets/action@v1
+        uses: changesets/action@04905189325845f674e3d468085dbf44effdee85 # v1
         with:
           publish: pnpm publish
         env:

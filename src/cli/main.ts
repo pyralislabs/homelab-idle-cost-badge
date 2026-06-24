@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { writeFile, rename } from "node:fs/promises";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BadgeColor } from "../core/types.js";
 import { calculateIdleCost } from "../core/calculate.js";
@@ -41,7 +41,7 @@ export function showHelp(): string {
     "  --link <url>            Wrap output in link",
     "  --no-link               Emit unlinked markdown/html",
     "  --output <path>         Write to file instead of stdout",
-    "  --force                 Overwrite existing output file",
+    "  --force                 Allow overwriting an existing output file",
     "  --help                  Show this help",
     "  --version               Show version number",
     "",
@@ -53,10 +53,39 @@ export function showHelp(): string {
   ].join("\n");
 }
 
-export async function atomicWrite(filePath: string, content: string): Promise<void> {
-  const tmp = `${filePath}.tmp.${process.pid}`;
+function resolveOutputPath(filePath: string): string {
+  const resolved = resolve(normalize(filePath));
+  const cwd = process.cwd();
+  // Normalize trailing slash for comparison
+  const normalizedCwd = normalize(cwd);
+  // Block paths that escape the working directory via '..'
+  if (
+    !resolved.startsWith(normalizedCwd.endsWith("/") ? normalizedCwd : normalizedCwd + "/") &&
+    !resolved.startsWith(normalizedCwd)
+  ) {
+    throw new Error(
+      "Output path resolves outside the current working directory. Use an absolute path within the project or a relative path without '..'.",
+    );
+  }
+  return resolved;
+}
+
+export async function atomicWrite(
+  filePath: string,
+  content: string,
+  force: boolean,
+): Promise<void> {
+  const resolvedPath = resolveOutputPath(filePath);
+
+  if (!force && existsSync(resolvedPath)) {
+    throw Object.assign(new Error(`File already exists: ${resolvedPath}`), {
+      code: "EEXIST",
+    });
+  }
+
+  const tmp = `${resolvedPath}.tmp.${process.pid}`;
   await writeFile(tmp, content, "utf-8");
-  await rename(tmp, filePath);
+  await rename(tmp, resolvedPath);
 }
 
 export interface CliOutput {
@@ -68,7 +97,6 @@ export interface CliOutput {
 export async function runCli(argv: string[]): Promise<CliOutput> {
   const stdout: string[] = [];
   const stderr: string[] = [];
-  let exitCode = 0;
 
   const writeOut = (s: string) => stdout.push(s);
   const writeErr = (s: string) => stderr.push(s);
@@ -174,7 +202,7 @@ export async function runCli(argv: string[]): Promise<CliOutput> {
       const svg = renderBadge(normalized);
       const output = formatJson(normalized, result, svg);
       if (args.output) {
-        await atomicWrite(args.output, output);
+        await atomicWrite(args.output, output, args.force ?? false);
       } else {
         writeOut(output + "\n");
       }
@@ -184,7 +212,7 @@ export async function runCli(argv: string[]): Promise<CliOutput> {
     if (outputFormat === "svg") {
       const svg = renderBadge(normalized);
       if (args.output) {
-        await atomicWrite(args.output, svg);
+        await atomicWrite(args.output, svg, args.force ?? false);
       } else {
         writeOut(svg + "\n");
       }
@@ -206,7 +234,7 @@ export async function runCli(argv: string[]): Promise<CliOutput> {
     if (outputFormat === "markdown") {
       const output = formatMarkdown(normalized, result, endpoint, link);
       if (args.output) {
-        await atomicWrite(args.output, output);
+        await atomicWrite(args.output, output, args.force ?? false);
       } else {
         writeOut(output + "\n");
       }
@@ -216,7 +244,7 @@ export async function runCli(argv: string[]): Promise<CliOutput> {
     if (outputFormat === "html") {
       const output = formatHtml(normalized, result, endpoint, link);
       if (args.output) {
-        await atomicWrite(args.output, output);
+        await atomicWrite(args.output, output, args.force ?? false);
       } else {
         writeOut(output + "\n");
       }
@@ -232,6 +260,11 @@ export async function runCli(argv: string[]): Promise<CliOutput> {
       return { stdout: stdout.join(""), stderr: stderr.join(""), exitCode: 2 };
     }
     if (err instanceof Error) {
+      const nodeErr = err as NodeJS.ErrnoException;
+      if (nodeErr.code === "EEXIST") {
+        writeErr(`Error: ${err.message}\n`);
+        return { stdout: stdout.join(""), stderr: stderr.join(""), exitCode: 3 };
+      }
       writeErr(`Error: ${err.message}\n`);
       return { stdout: stdout.join(""), stderr: stderr.join(""), exitCode: 1 };
     }
