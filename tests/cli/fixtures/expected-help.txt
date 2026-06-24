@@ -1,0 +1,25 @@
+Usage: homelab-idle-cost-badge [options]
+
+Required:
+  --watts <number>        Idle wall power in watts
+  --rate <number>         Electricity price per kWh
+
+Optional:
+  --currency <code>       Currency code (default: USD)
+  --hours-per-year <num>  Hours per year (default: 8760)
+  --label <text>          Badge label (default: homelab idle)
+  --color <name|hex>      Badge color (default: green)
+  --format <format>       Output format: svg, markdown, html, json (default: svg)
+  --endpoint <url>        Base URL for markdown/html (required for those formats)
+  --link <url>            Wrap output in link
+  --no-link               Emit unlinked markdown/html
+  --output <path>         Write to file instead of stdout
+  --force                 Overwrite existing output file
+  --help                  Show this help
+  --version               Show version number
+
+Examples:
+  homelab-idle-cost-badge --watts 25 --rate 0.16
+  homelab-idle-cost-badge --watts 25 --rate 0.16 --format json
+  homelab-idle-cost-badge --watts 25 --rate 0.16 --format markdown --endpoint https://badge.example.com
+  homelab-idle-cost-badge --watts 25 --rate 0.16 --output badge.svg

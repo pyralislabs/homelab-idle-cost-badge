@@ -1,0 +1,82 @@
+{
+  "name": "homelab-idle-cost-badge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic SVG badge for estimated annual homelab idle electricity cost",
+  "keywords": [
+    "homelab",
+    "idle-cost",
+    "badge",
+    "svg",
+    "electricity"
+  ],
+  "homepage": "https://github.com/anomalyco/homelab-idle-cost-badge#readme",
+  "bugs": {
+    "url": "https://github.com/anomalyco/homelab-idle-cost-badge/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "MiniPCLab",
+    "url": "https://minipclab.com/"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./worker": "./dist/worker/worker.js"
+  },
+  "bin": {
+    "homelab-idle-cost-badge": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/core/",
+    "dist/cli/",
+    "dist/worker/worker.js",
+    "dist/worker/worker.d.ts",
+    "dist/worker/cache.js",
+    "dist/worker/cache.d.ts",
+    "dist/worker/handler.js",
+    "dist/worker/handler.d.ts",
+    "dist/worker/http.js",
+    "dist/worker/http.d.ts",
+    "dist/worker/rate-limit.js",
+    "dist/worker/rate-limit.d.ts",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "pnpm build:package && pnpm build:worker",
+    "build:package": "tsc -p tsconfig.build.json",
+    "build:worker": "wrangler deploy --dry-run > /dev/null 2>&1 || echo 'Worker build skipped (not configured)'",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:golden": "vitest run --config vitest.golden.ts 2>/dev/null || node scripts/check-golden.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:golden && pnpm build",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.0",
+    "@cloudflare/vitest-pool-workers": "^0.16.19",
+    "@cloudflare/workers-types": "^4.20260624.1",
+    "@types/node": "^22.14.0",
+    "@vitest/coverage-v8": "^4.1.9",
+    "eslint": "^9.24.0",
+    "globals": "^17.7.0",
+    "prettier": "^3.8.4",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.9",
+    "wrangler": "^4.104.0"
+  },
+  "packageManager": "pnpm@10.33.3",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

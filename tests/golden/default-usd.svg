@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="173" height="20" role="img" aria-label="homelab idle: USD 35.04/yr">
+  <title>homelab idle: USD 35.04/yr</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r">
+    <rect width="173" height="20" rx="3" fill="#fff"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="86" height="20" fill="#555"/>
+    <rect x="86" width="87" height="20" fill="#1f7a3d"/>
+    <rect width="173" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="43" y="15" fill="#fff" text-anchor="middle">homelab idle</text>
+    <text x="129.5" y="15" fill="#fff" text-anchor="middle">USD 35.04/yr</text>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "homelab-idle-cost-badge",
+  "main": "src/worker/worker.ts",
+  "compatibility_date": "2025-04-01",
+  "routes": [{ "pattern": "badge.example.com/v1/*", "zone_name": "example.com" }],
+  "rate_limiting": {
+    "route": "/v1/badge.svg",
+    "requests_per_60_seconds": 120,
+  },
+}
