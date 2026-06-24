@@ -3,5 +3,6 @@ dist/
 coverage/
 .wrangler/
 node_modules/
+.pnpm-store/
 .git/
 *.tgz
