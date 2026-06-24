@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { runCli, showHelp, getVersion } from "../../src/cli/main.js";
+import { runCli, showHelp, getVersion, atomicWrite } from "../../src/cli/main.js";
 
 describe("runCli (direct import)", () => {
   it("--help returns help text and exit 0", async () => {
@@ -314,5 +314,50 @@ describe("getVersion", () => {
   it("returns a version string", () => {
     const v = getVersion();
     expect(v).toMatch(/^\d+\.\d+\.\d+/);
+  });
+});
+
+describe("atomicWrite", () => {
+  it("rejects path with .. traversal", async () => {
+    await expect(atomicWrite("../../etc/evil.svg", "content", false)).rejects.toThrow("..");
+  });
+
+  it("rejects path with \\0 character (invalid path)", async () => {
+    await expect(atomicWrite("\0bad", "content", false)).rejects.toThrow();
+  });
+
+  it("rejects overwriting existing file without --force (EEXIST)", async () => {
+    // Write to a temp file once, then try again without force
+    const { mkdtempSync, writeFileSync, existsSync } = await import("fs");
+    const { join } = await import("path");
+    const { tmpdir } = await import("os");
+    const tmpDir = mkdtempSync(join(tmpdir(), "hcb-force-test-"));
+    const testFile = join(tmpDir, "exists.svg");
+    writeFileSync(testFile, "original");
+
+    await expect(atomicWrite(testFile, "new-content", false)).rejects.toThrow("already exists");
+  });
+
+  it("overwrites existing file with --force", async () => {
+    const { mkdtempSync, writeFileSync, readFileSync } = await import("fs");
+    const { join } = await import("path");
+    const { tmpdir } = await import("os");
+    const tmpDir = mkdtempSync(join(tmpdir(), "hcb-force-ok-"));
+    const testFile = join(tmpDir, "overwrite.svg");
+    writeFileSync(testFile, "original");
+
+    await atomicWrite(testFile, "new-content", true);
+    expect(readFileSync(testFile, "utf-8")).toBe("new-content");
+  });
+
+  it("writes new file successfully", async () => {
+    const { mkdtempSync, readFileSync } = await import("fs");
+    const { join } = await import("path");
+    const { tmpdir } = await import("os");
+    const tmpDir = mkdtempSync(join(tmpdir(), "hcb-new-file-"));
+    const testFile = join(tmpDir, "new.svg");
+
+    await atomicWrite(testFile, "fresh-content", false);
+    expect(readFileSync(testFile, "utf-8")).toBe("fresh-content");
   });
 });

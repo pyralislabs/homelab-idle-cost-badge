@@ -53,7 +53,7 @@ export function showHelp(): string {
   ].join("\n");
 }
 
-function resolveOutputPath(filePath: string): string {
+export function resolveOutputPath(filePath: string): string {
   // Block directory traversal via '..' components
   if (filePath.includes("..")) {
     throw new Error(
