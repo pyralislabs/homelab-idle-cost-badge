@@ -1,5 +1,8 @@
 # Code Standards
 
+This document is the implementation rulebook. The public contracts are in
+[`docs/CONTRACTS.md`](CONTRACTS.md). Test gates are in [`docs/TESTING.md`](TESTING.md).
+
 ## Language and Modules
 
 - Use strict TypeScript and ESM.
@@ -8,7 +11,7 @@
 - Do not use `any`, non-null assertions, unchecked casts, or `@ts-ignore` without a documented,
   reviewed reason.
 - Prefer small named pure functions over classes. The documented typed error is the main class.
-- Export only contracts listed in `bootstrap.md`.
+- Export only contracts listed in [`docs/CONTRACTS.md`](CONTRACTS.md).
 
 ## Determinism
 
@@ -56,7 +59,8 @@
 - Keep stdout artifact-only and stderr diagnostic-only.
 - Avoid prompts and network calls.
 - Use Node standard APIs for parsing URLs and atomic file writes.
-- Treat output paths as user-controlled. Refuse overwrite by default.
+- Treat output paths as user-controlled. Refuse overwrite by default and reject `..` traversal
+  segments.
 - Do not include stack traces unless a future explicit debug contract is approved.
 - Keep help output stable and covered by a fixture.
 

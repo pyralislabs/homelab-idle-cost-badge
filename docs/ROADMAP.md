@@ -8,11 +8,21 @@ the package.
 
 Do not add device data from idea #2 or TCO/break-even behavior from idea #12 in any phase.
 
+## Implementation Status
+
+| Phase | Title                            | Status   | Evidence                                                                                                            |
+| ----- | -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| 0     | Repository and Contract Baseline | Complete | Tree matches `docs/ARCHITECTURE.md`; strict TS, ESLint, Prettier, Vitest, Wrangler set up                           |
+| 1     | Pure Cost and SVG Core           | Complete | `src/core/*` implemented; security, sizing, render tests in `tests/core/`; golden SVGs committed                    |
+| 2     | CLI and npm Package              | Complete | `src/cli/*` implemented; CLI tests in `tests/cli/`; `pnpm pack --dry-run` produces the documented files             |
+| 3     | Optional Cloudflare Worker       | Complete | `src/worker/*` implemented; handler, cache, rate-limit tests in `tests/worker/`; smoke tests in `deploy-worker.yml` |
+| 4     | Release and Distribution         | Pending  | No npm publish, no production Worker deploy, no embed/launch artifacts yet                                          |
+
 ## Phase 0 - Repository and Contract Baseline
 
 ### Work
 
-- Create the exact tree from `bootstrap.md`.
+- Create the tree from `docs/ARCHITECTURE.md`.
 - Configure strict TypeScript, ESLint, Prettier, Vitest, Changesets, package metadata, and Wrangler.
 - Add license, contribution, security, issue templates, and initial CI workflow.
 - Encode public types, validation constants, and documented defaults without adding extra features.
@@ -57,6 +67,7 @@ Do not add device data from idea #2 or TCO/break-even behavior from idea #12 in 
 - stdout contains only requested artifacts and stderr contains only safe diagnostics/notices.
 - Markdown/HTML default link behavior is transparent and `--no-link` works.
 - Existing files cannot be overwritten without `--force`.
+- Output paths containing `..` are rejected before any write.
 - `pnpm pack --dry-run` contains only intended package files.
 - A packed CLI works offline in a clean temporary project.
 
@@ -117,6 +128,6 @@ Requires a separate product decision:
 
 ## Definition of Done
 
-The project is v1-complete when every phase acceptance criterion and the full definition of done in
-`bootstrap.md` is satisfied, release and deployment paths are proven, and no adjacent-project
-capability has been absorbed.
+The project is v1-complete when every phase acceptance criterion and the full Definition of Done in
+[`docs/CONTRACTS.md`](CONTRACTS.md) is satisfied, release and deployment paths are proven, and no
+adjacent-project capability has been absorbed.

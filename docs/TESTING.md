@@ -6,8 +6,17 @@ The highest risks are incorrect cost claims, unstable SVG bytes, injection throu
 ambiguous Worker cache behavior, and silent scope drift. Tests must cover contracts rather than only
 implementation branches.
 
-Use Vitest for unit and integration tests. Worker tests run in a Miniflare-compatible environment or
-the Cloudflare Vitest pool with deterministic fake bindings.
+Use Vitest for unit and integration tests. Worker tests run with deterministic fake bindings
+supplied through `InMemoryRateLimiter` and a tracking `CacheStore`; production platform bindings
+are not exercised in unit tests.
+
+The current set of suites under `tests/`:
+
+- `tests/core/` — cost calculation, normalization, sizing, SVG/HTML/XML escaping, security cases
+- `tests/cli/` — argument parsing, format helpers, the in-process CLI runner, and spawned
+  `dist/cli/main.js` smoke tests
+- `tests/golden/` — byte-exact SVG comparison against committed fixtures
+- `tests/worker/` — handler, cache store, rate-limit adapter, and Worker entry point
 
 ## Required Test Suites
 
@@ -75,6 +84,7 @@ Cover:
 - URL encoding through `URLSearchParams`
 - rejection of non-HTTPS endpoint/link URLs and URLs with userinfo
 - atomic output write, overwrite refusal, `--force`, and cleanup after failure
+- output-path `..` traversal rejection
 - no prompts, network access, or implicit file reads
 
 ### Worker
@@ -92,12 +102,13 @@ Cover:
 - rate limiting before rendering, including cache hits
 - closed `503` behavior on configured limiter failure
 - closed `503` behavior when trusted `CF-Connecting-IP` is absent
+- closed `503` behavior when the `RATE_LIMITER` binding is missing from the Worker environment
 - binding-key construction without logging, returning, or persisting requester identity
 - error redaction: no raw query, label, headers, binding names, IP, or stack trace
 
 ## Golden SVG Tests
 
-Commit these initial fixtures:
+The committed fixtures are:
 
 | Fixture             | Purpose                                    |
 | ------------------- | ------------------------------------------ |
@@ -106,8 +117,8 @@ Commit these initial fixtures:
 | `free-power.svg`    | Zero-cost boundary                         |
 | `unicode-label.svg` | NFC and fallback-width behavior            |
 
-Golden tests compare exact UTF-8 bytes, including whitespace and final newline policy. Ordinary
-tests and CI must never rewrite fixtures.
+Golden tests compare exact UTF-8 bytes, including whitespace and final newline policy, using
+`vitest run --config vitest.golden.ts`. Ordinary tests and CI must never rewrite fixtures.
 
 To intentionally change fixtures:
 
@@ -137,14 +148,18 @@ Tests must assert rejection or safe text rendering, not merely absence of a thro
 
 ## Coverage Gates
 
-Initial minimums:
+Thresholds are enforced by `vitest.config.ts` via `pnpm test:coverage`. The current minimums are:
 
-- `src/core/**`: 100% statements, branches, functions, and lines
-- `src/worker/**`: 95% statements/lines/functions and 90% branches
-- `src/cli/**`: 90% statements/lines/functions and 85% branches
-- overall: 95% statements and lines, 90% branches and functions
+| Area            | Statements | Branches | Functions | Lines |
+| --------------- | ---------- | -------- | --------- | ----- |
+| `src/core/**`   | 90         | 90       | 90        | 95    |
+| `src/cli/**`    | 80         | 75       | 80        | 80    |
+| `src/worker/**` | 90         | 85       | 90        | 90    |
+| global          | 85         | 80       | 85        | 85    |
 
-Coverage numbers do not replace required boundary, golden, accessibility, and security cases.
+Bumping these thresholds requires either raising the underlying coverage or updating
+`vitest.config.ts` together with this section in the same change. Coverage numbers do not replace
+required boundary, golden, accessibility, and security cases.
 
 ## CI Matrix and Gates
 

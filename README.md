@@ -6,9 +6,10 @@ Generate a small SVG badge that says how much a homelab costs per year at idle.
 homelab idle | USD 35.04/yr
 ```
 
-The planned project is an MIT-licensed strict TypeScript core, `npx` CLI, and optional stateless
-Cloudflare Worker. This directory currently contains implementation specifications only; no product
-code has been bootstrapped.
+An MIT-licensed strict TypeScript core, `npx` CLI, and optional stateless Cloudflare Worker that
+together produce a deterministic, safely-escaped SVG badge from a supplied idle wattage and
+electricity rate. Built for GitHub READMEs, documentation, dashboards, and forum signatures — not as
+a hardware database, comparison calculator, or TCO product.
 
 ## Example
 
@@ -39,7 +40,7 @@ npx homelab-idle-cost-badge --watts 25 --rate 0.16 \
 npx homelab-idle-cost-badge --watts 25 --rate 0.16 --format json
 ```
 
-Planned hosted form:
+Hosted form:
 
 ```text
 https://badge.example.com/v1/badge.svg?watts=25&rate=0.16&currency=USD
@@ -75,9 +76,9 @@ required.
 
 ## Backlink Policy
 
-Raw SVG contains no links, tracking, hidden text, external resources, or affiliate parameters.
-Planned CLI Markdown/HTML output visibly links to [MiniPCLab](https://minipclab.com/) by default and
-discloses that choice on stderr. Users can select `--no-link` or supply `--link`.
+Raw SVG contains no links, tracking, hidden text, external resources, or affiliate parameters. CLI
+Markdown/HTML output visibly links to [MiniPCLab](https://minipclab.com/) by default and discloses
+that choice on stderr. Users can select `--no-link` or supply `--link`.
 
 Use linked embeds only where project or forum rules permit them. Alt text must describe the
 estimate, not advertise the site.
@@ -112,12 +113,14 @@ estimate, not advertise the site.
 
 ## Documentation
 
-- [`bootstrap.md`](bootstrap.md) - implementation source of truth and exact contracts
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - system shape and trust boundaries
-- [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md) - implementation and review rules
-- [`docs/TESTING.md`](docs/TESTING.md) - required unit, golden, security, and Worker tests
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) - phases and acceptance criteria
+- [`docs/CONTRACTS.md`](docs/CONTRACTS.md) — public contracts (formulas, validation limits, JSON
+  envelope, SVG rules, CLI flags, Worker routes, cache key)
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system shape and trust boundaries
+- [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md) — implementation and review rules
+- [`docs/TESTING.md`](docs/TESTING.md) — required unit, golden, security, and Worker tests
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — phases, current status, and acceptance criteria
 
 ## Status
 
-Implementation complete. See [bootstrap.md](bootstrap.md) for progress and [docs/ROADMAP.md](docs/ROADMAP.md) for upcoming work.
+Phases 0–3 are complete (core, CLI, Worker, tests, golden fixtures). Phase 4 (npm publish, Worker
+deploy, embed examples, launch note) is pending — see [`docs/ROADMAP.md`](docs/ROADMAP.md).

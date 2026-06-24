@@ -1,19 +1,119 @@
 # Architecture
 
+This document explains how the project is shaped. The public contracts, validation limits, JSON
+envelope, response headers, cache key format, and visual rules live in
+[`docs/CONTRACTS.md`](CONTRACTS.md). Implementation rules for code review live in
+[`docs/CODE_STANDARDS.md`](CODE_STANDARDS.md). Test strategy and coverage gates live in
+[`docs/TESTING.md`](TESTING.md).
+
 ## System Shape
 
 The project has one pure source of truth and two delivery adapters:
 
 ```text
 TypeScript caller ----\
-                       -> normalize + validate -> calculate -> size -> render SVG
+                        -> normalize + validate -> calculate -> size -> render SVG
 CLI arguments --------/                                  |
-                                                          -> format JSON/Markdown/HTML
+                                                           -> format JSON/Markdown/HTML
 HTTP request -> Worker parse/rate-limit/cache -----------/
 ```
 
 The core owns every formula, normalization rule, display string, text-width estimate, XML escape,
 and SVG byte. The CLI and Worker are adapters; neither may reimplement or modify badge logic.
+
+## Repository Tree
+
+```text
+homelab-idle-cost-badge/
+|-- .changeset/
+|   `-- config.json
+|-- .github/
+|   |-- ISSUE_TEMPLATE/
+|   |   |-- bug.yml
+|   |   `-- feature.yml
+|   `-- workflows/
+|       |-- ci.yml
+|       |-- deploy-worker.yml
+|       `-- release.yml
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- CODE_STANDARDS.md
+|   |-- CONTRACTS.md
+|   |-- ROADMAP.md
+|   `-- TESTING.md
+|-- src/
+|   |-- cli/
+|   |   |-- args.ts
+|   |   |-- format.ts
+|   |   `-- main.ts
+|   |-- core/
+|   |   |-- calculate.ts
+|   |   |-- errors.ts
+|   |   |-- format.ts
+|   |   |-- normalize.ts
+|   |   |-- render.ts
+|   |   |-- sizing.ts
+|   |   |-- types.ts
+|   |   `-- xml.ts
+|   |-- worker/
+|   |   |-- cache.ts
+|   |   |-- handler.ts
+|   |   |-- http.ts
+|   |   |-- rate-limit.ts
+|   |   `-- worker.ts
+|   `-- index.ts
+|-- tests/
+|   |-- cli/
+|   |   |-- args.test.ts
+|   |   |-- cli.test.ts
+|   |   |-- format.test.ts
+|   |   |-- main.test.ts
+|   |   `-- fixtures/
+|   |       `-- expected-help.txt
+|   |-- core/
+|   |   |-- calculate.test.ts
+|   |   |-- format.test.ts
+|   |   |-- normalize.test.ts
+|   |   |-- render.test.ts
+|   |   |-- security.test.ts
+|   |   |-- sizing.test.ts
+|   |   `-- xml.test.ts
+|   |-- golden/
+|   |   |-- golden.test.ts
+|   |   |-- default-usd.svg
+|   |   |-- escaped-label.svg
+|   |   |-- free-power.svg
+|   |   `-- unicode-label.svg
+|   `-- worker/
+|       |-- cache.test.ts
+|       |-- handler.test.ts
+|       |-- rate-limit.test.ts
+|       `-- worker.test.ts
+|-- scripts/
+|   `-- check-golden.mjs
+|-- .editorconfig
+|-- .gitignore
+|-- .prettierignore
+|-- .prettierrc
+|-- AGENTS.md
+|-- CHANGELOG.md
+|-- CONTRIBUTING.md
+|-- LICENSE
+|-- README.md
+|-- SECURITY.md
+|-- eslint.config.js
+|-- package.json
+|-- pnpm-lock.yaml
+|-- tsconfig.build.json
+|-- tsconfig.json
+|-- vitest.config.ts
+|-- vitest.golden.ts
+|-- wrangler.jsonc
+`-- worker-configuration.d.ts
+```
+
+Generated artifacts must not be committed: `dist/`, `coverage/`, `*.tgz`, `*.tsbuildinfo`,
+`.wrangler/`, generated `worker-configuration.d.ts`.
 
 ## Dependency Direction
 
@@ -25,6 +125,7 @@ src/index.ts   exposes approved core contracts only
 ```
 
 No core module may import from `cli` or `worker`. The CLI and Worker must not import each other.
+`src/index.ts` is the only re-export surface for the npm root entry.
 
 ## Core Pipeline
 
@@ -78,8 +179,8 @@ image URLs. The CLI must use `URL` and `URLSearchParams`, validate HTTPS, and ke
 stderr.
 
 Atomic output writes create a temporary sibling file, flush/close it, and rename it into place.
-Existing files are protected unless `--force` is explicit. Temporary files are removed after a
-failed write when possible.
+Existing files are protected unless `--force` is explicit. Output paths must not contain `..`
+traversal segments. Temporary files are removed after a failed write when possible.
 
 ## Worker Adapter
 

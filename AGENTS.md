@@ -6,15 +6,17 @@ These instructions apply to the entire `homelab-idle-cost-badge` project.
 
 Read, in order:
 
-1. `bootstrap.md`
-2. `README.md`
-3. `docs/ARCHITECTURE.md`
-4. `docs/CODE_STANDARDS.md`
-5. `docs/TESTING.md`
-6. `docs/ROADMAP.md`
+1. `README.md`
+2. `docs/CONTRACTS.md` — public contracts and exact guarantees (formulas, validation limits,
+   JSON envelope, SVG rules, CLI flags, Worker routes, cache key)
+3. `docs/ARCHITECTURE.md` — system shape, dependency direction, pipeline, trust boundaries
+4. `docs/CODE_STANDARDS.md` — implementation and review rules
+5. `docs/TESTING.md` — required unit, golden, security, and Worker tests
+6. `docs/ROADMAP.md` — phases, current status, and acceptance criteria
 
-`bootstrap.md` is the implementation source of truth. Do not silently change its formulas, public
-contracts, safety limits, SVG bytes, planned tree, scope boundaries, or acceptance criteria.
+[`docs/CONTRACTS.md`](docs/CONTRACTS.md) is the implementation source of truth. Do not silently
+change its formulas, public contracts, validation limits, SVG bytes, route/query behavior, cache
+identity, or backlink defaults.
 
 ## Scope
 

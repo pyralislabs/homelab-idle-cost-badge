@@ -1,11 +1,12 @@
 # Contributing
 
-Thanks for your interest. This project has a tight scope (see `bootstrap.md` and `docs/`).
+Thanks for your interest. This project has a tight scope — see [`docs/CONTRACTS.md`](docs/CONTRACTS.md)
+for the public contracts and [`docs/`](docs/) for architecture, code standards, testing, and roadmap.
 
 ## Before You Start
 
-- Read `bootstrap.md` — it is the implementation source of truth.
-- Read `docs/CODE_STANDARDS.md` for implementation rules.
+- Read [`docs/CONTRACTS.md`](docs/CONTRACTS.md) — it is the implementation source of truth.
+- Read [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md) for implementation rules.
 - Open an issue or discussion for significant changes before writing code.
 
 ## Development
@@ -14,6 +15,9 @@ Thanks for your interest. This project has a tight scope (see `bootstrap.md` and
 pnpm install
 pnpm check
 ```
+
+`pnpm check` runs lint, typecheck, unit tests, golden SVG tests, and the package/Worker build. Use
+`pnpm pack --dry-run` to inspect what would ship in the published npm tarball.
 
 ## Pull Requests
 
