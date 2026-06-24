@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "child_process";
-import { readFileSync, mkdtempSync, writeFileSync } from "fs";
+import { readFileSync, mkdtempSync, writeFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { tmpdir } from "os";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CLI = join(__dirname, "..", "..", "dist", "cli", "main.js");
+const distExists = existsSync(CLI);
 
 function run(args: string[]): { stdout: string; stderr: string; exitCode: number } {
   const result = spawnSync("node", [CLI, ...args], {
@@ -20,7 +21,7 @@ function run(args: string[]): { stdout: string; stderr: string; exitCode: number
   };
 }
 
-describe("CLI", () => {
+describe("CLI (spawned process)", { skip: !distExists }, () => {
   it("--help prints help and exits 0", () => {
     const { stdout, exitCode } = run(["--help"]);
     expect(exitCode).toBe(0);
