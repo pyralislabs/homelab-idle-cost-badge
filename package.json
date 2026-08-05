@@ -62,7 +62,7 @@
     "@changesets/cli": "^2.31.0",
     "@cloudflare/vitest-pool-workers": "^0.16.19",
     "@cloudflare/workers-types": "^4.20260624.1",
-    "@types/node": "^26.0.0",
+    "@types/node": "^26.1.2",
     "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^10.5.0",
     "globals": "^17.7.0",
