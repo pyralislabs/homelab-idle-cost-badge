@@ -21,7 +21,7 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - name: Create Release Pull Request or Publish
-        uses: changesets/action@04905189325845f674e3d468085dbf44effdee85 # v1
+        uses: changesets/action@0138f456ec3d73906fcd11169ce59502d8d241c1 # v1
         with:
           publish: pnpm publish
         env:
